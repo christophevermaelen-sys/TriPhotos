@@ -52,7 +52,8 @@ jobs:
         run: |
           cp TriPhotos/app/build/outputs/apk/debug/app-debug.apk TriPhotos.apk
           if [ -f TriPhotos/app/build/outputs/bundle/release/app-release.aab ]; then
-            cp TriPhotos/app/build/outputs/bundle/release/app-release.aab TriPhotos.aab
+            VC=$(grep -m1 -oP 'versionCode\s*=\s*\K[0-9]+' TriPhotos/app/build.gradle.kts)
+            cp TriPhotos/app/build/outputs/bundle/release/app-release.aab "TriPhotos-code${VC}.aab"
           fi
 
       - name: Publier
@@ -62,4 +63,4 @@ jobs:
           name: Tri photos ${{ github.run_number }}
           files: |
             TriPhotos.apk
-            TriPhotos.aab
+            TriPhotos-code*.aab
