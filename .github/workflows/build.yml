@@ -46,7 +46,7 @@ jobs:
       - name: Compiler le fichier AAB pour Google Play
         if: env.UPLOAD_KEYSTORE_B64 != ''
         working-directory: TriPhotos
-        run: gradle bundleRelease --no-daemon --stacktrace
+        run: gradle bundleRelease --no-daemon --console=plain
 
       - name: Renommer
         run: |
