@@ -1,0 +1,47 @@
+name: Captures d'écran
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  captures:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Dézipper le projet
+        run: for f in *.zip; do unzip -oq "$f"; done
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+
+      - name: Dessiner les écrans
+        working-directory: TriPhotos
+        run: gradle testDebugUnitTest --continue --no-daemon --console=plain > ../journal.txt 2>&1 || true
+
+      - name: Rassembler
+        run: |
+          tail -c 60000 journal.txt > journal-captures.txt
+          mkdir -p TriPhotos/app/build/captures
+          (cd TriPhotos/app/build && zip -qr "$GITHUB_WORKSPACE/captures.zip" captures)
+
+      - name: Publier
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: captures-${{ github.run_number }}
+          name: Captures ${{ github.run_number }}
+          prerelease: true
+          files: |
+            captures.zip
+            journal-captures.txt
